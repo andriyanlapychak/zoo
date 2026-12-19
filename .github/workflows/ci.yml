@@ -6,6 +6,7 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:   # erlaubt den manuellen Start über den Button "Run workflow"
 
 jobs:
   backend-tests:
