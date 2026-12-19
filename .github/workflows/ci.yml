@@ -1,0 +1,59 @@
+# Continuous Integration: Bei jedem Push auf master und bei Pull Requests
+# werden die Backend-Tests auf einem frischen GitHub-Rechner ausgeführt.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+
+    # Datenbank als Container neben dem Runner (wie ein Docker-Container).
+    # Der Port 5433 passt zu application-test.properties.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: zoo_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpasswort   # Wegwerf-Datenbank, kein echtes Geheimnis
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Ersetzt die lokale Datei application-local.properties (die gibt es im Git nicht)
+    env:
+      SPRING_DATASOURCE_PASSWORD: testpasswort
+
+    steps:
+      # 1. Code aus dem Repository holen
+      - name: Code holen
+        uses: actions/checkout@v4
+
+      # 2. Java 21 einrichten, Maven-Pakete zwischenspeichern (schnellere Läufe)
+      - name: Java 21 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      # 3. Tabellen in der leeren Testdatenbank anlegen (wie von Hand mit psql)
+      - name: Schema einspielen
+        run: psql -h localhost -p 5433 -U postgres -d zoo_test -f zoo-backend/zoo-backend/schema.sql
+        env:
+          PGPASSWORD: testpasswort
+
+      # 4. Tests ausführen (im inneren Backend-Ordner, dort liegt die pom.xml)
+      - name: Backend-Tests
+        working-directory: zoo-backend/zoo-backend
+        run: |
+          chmod +x mvnw
+          ./mvnw test
