@@ -34,13 +34,23 @@ export class AnimalService {
     return this.http.post<Animal>(this.baseUrl, request);
   }
 
-    /**
+  /**
    * Löscht ein Tier (DELETE /api/animals/{id}).
    * Das Backend antwortet bei Erfolg mit 204, also ohne Inhalt, daher Observable<void>.
    * Gibt es das Tier nicht, antwortet es mit 404 und einem Fehlertext.
    */
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /**
+   * Ändert ein vorhandenes Tier (PUT /api/animals/{id}).
+   * Die ID in der URL bestimmt, welches Tier ersetzt wird, der Body (AnimalRequest)
+   * enthält die neuen Werte. Das Backend antwortet mit 200 und dem geänderten Tier.
+   * Gibt es das Tier nicht, antwortet es mit 404, bei ungültigen Werten mit 400.
+   */
+  update(id: number, request: AnimalRequest): Observable<Animal> {
+    return this.http.put<Animal>(`${this.baseUrl}/${id}`, request);
   }
 
   

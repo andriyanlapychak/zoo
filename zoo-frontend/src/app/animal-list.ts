@@ -1,10 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, output, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AnimalService } from './animal.service';
 import { Animal } from './animal.model';
 
 /**
- * Zeigt die Tierliste als Tabelle an und erlaubt das Löschen einzelner Tiere.
+ * Zeigt die Tierliste als Tabelle an und erlaubt das Löschen einzelner Tiere
+ * sowie das Anstoßen der Bearbeitung (Ereignis edit).
  * Sie fragt den AnimalService nach den Daten und kümmert sich nur um die Anzeige.
  */
 @Component({
@@ -35,6 +36,9 @@ import { Animal } from './animal.model';
             <td>{{ animal.dateOfBirth ?? '–' }}</td>
             <td>{{ animal.enclosureName ?? '–' }}</td>
             <td>
+              <!-- (click) meldet das Tier dieser Zeile über das Ereignis edit nach außen -->
+              <button type="button" (click)="edit.emit(animal)">Ändern</button>
+              &nbsp;
               <!-- NEU: (click) ruft remove() mit genau dem Tier dieser Zeile auf -->
               <button type="button" (click)="remove(animal)">Löschen</button>
             </td>
@@ -80,9 +84,19 @@ export class AnimalList implements OnInit {
       next: () => this.load(),
       // Fehler (z. B. 404, weil das Tier schon weg ist): Text des Backends anzeigen
       error: (err: HttpErrorResponse) => {
+        // Liste sofort neu laden, damit keine veraltete Zeile stehen bleibt.
+        // load() setzt den Fehlertext zurück, deshalb kommt die Meldung danach.
+        this.load();
         const messages: string[] | undefined = err.error?.messages;
         this.error.set(messages?.length ? messages.join(' | ') : 'Löschen fehlgeschlagen.');
       },
     });
   }
+
+  /**
+   * Ereignis nach außen: Die Liste meldet, dass ein Tier bearbeitet werden soll.
+   * Mitgeliefert wird das ganze Tier dieser Zeile. Wer zuhört (die Seite app),
+   * entscheidet, was daraus wird. Die Liste kennt das Formular nicht.
+   */
+  readonly edit = output<Animal>();
 }

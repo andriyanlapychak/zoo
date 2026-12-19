@@ -1,14 +1,17 @@
 /**
- * Ein Tier, so wie das Backend es liefert (Gegenstück zu AnimalResponse in Java).
- * Die Feldnamen müssen exakt zum JSON passen, sonst bleibt das Feld leer.
- * "| null" heißt: Der Wert darf fehlen (Geburtsdatum und Gehege sind optional).
+ * Ein Tier, so wie das Backend es in der Antwort liefert (Entsprechung zu AnimalResponse).
+ * Neben den Namen von Art und Gehege enthält es jetzt auch deren IDs,
+ * damit das Formular beim Ändern die Auswahllisten vorbelegen kann.
  */
 export interface Animal {
   id: number;
   name: string;
-  dateOfBirth: string | null;   // JSON liefert Datum als Text, z. B. "2020-05-01"
+  dateOfBirth: string;
+  speciesId: number;
   speciesName: string;
-  enclosureName: string | null; // null = Tier ist keinem Gehege zugeordnet
+  /** ID des Geheges, null wenn das Tier in keinem Gehege lebt. */
+  enclosureId: number | null;
+  enclosureName: string | null;
 }
 
 /**

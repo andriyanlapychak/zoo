@@ -1,3 +1,6 @@
-<!-- Wenn das Formular "created" meldet, lädt die Liste (#list) sich neu -->
-<app-animal-form (created)="list.load()" />
-<app-animal-list #list />
+<!-- Das Formular bekommt den Namen "form", damit die Liste es ansprechen kann -->
+<!-- created/updated: Nach dem Speichern lädt die Liste (#list) sich neu -->
+<app-animal-form #form (created)="list.load()" (updated)="list.load()" />
+
+<!-- edit: Klick auf "Ändern" in der Liste gibt das Tier an das Formular weiter -->
+<app-animal-list #list (edit)="form.startEdit($event)" />

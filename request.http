@@ -80,7 +80,7 @@ Content-Type: application/json
 
 ### 9. Ein Tier nach ID lesen
 # Erwartung: 200 und genau dieses Tier (hier Leo mit id 1)
-GET http://localhost:8080/api/animals/1
+GET http://localhost:8080/api/animals/9
 
 ### 10. NEGATIVTEST: Tier-ID existiert nicht
 # Die ID steht in der Adresse, das Tier gibt es nicht.
@@ -144,4 +144,4 @@ Content-Type: application/json
 }
 
 ### 17. Tier löschen 
-DELETE http://localhost:8080/api/animals/6
+DELETE http://localhost:8080/api/animals/9
