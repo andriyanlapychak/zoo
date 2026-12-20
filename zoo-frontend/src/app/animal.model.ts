@@ -1,5 +1,5 @@
 /**
- * Ein Tier, so wie das Backend es in der Antwort liefert (Entsprechung zu AnimalResponse).
+ * Ein Tier, so wie das Backend es in der Antwort liefert (Entsprechung zu AnimalResponse). Das was zurück kommt.
  * Neben den Namen von Art und Gehege enthält es jetzt auch deren IDs,
  * damit das Formular beim Ändern die Auswahllisten vorbelegen kann.
  */
